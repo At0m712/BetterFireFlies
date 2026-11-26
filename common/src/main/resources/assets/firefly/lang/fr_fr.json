@@ -4,6 +4,8 @@
   "command.firefly.light.disabled": "Lumière dynamique : DÉSACTIVÉE",
   "command.firefly.particles.enabled": "Particules : ACTIVÉES",
   "command.firefly.particles.disabled": "Particules : DÉSACTIVÉES",
+  "command.firefly.pulse.set": "Vitesse de pulsation définie à %s",
+  "command.firefly.max.set": "Nombre max de lucioles défini à %s",
   "block.firefly.firefly_jar": "Luciole en bocal",
   "item.firefly.firefly_jar": "Luciole en bocal",
   "chat.firefly.server_required": "La capture de lucioles en bocal nécessite Better Fireflies sur le serveur !"

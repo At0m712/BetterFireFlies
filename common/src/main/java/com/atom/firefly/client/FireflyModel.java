@@ -17,11 +17,17 @@ public class FireflyModel extends EntityModel<FireflyRenderer.FireflyRenderState
 
     private final ModelPart left_wing;
     private final ModelPart right_wing;
+    private final ModelPart back_emissive;
 
     public FireflyModel(ModelPart root) {
         super(root);
         this.left_wing = root.getChild("left_wing");
         this.right_wing = root.getChild("right_wing");
+        this.back_emissive = root.getChild("back_emissive");
+    }
+
+    public ModelPart getBackEmissive() {
+        return this.back_emissive;
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -82,5 +88,20 @@ public class FireflyModel extends EntityModel<FireflyRenderer.FireflyRenderState
         float angle = Mth.sin(state.ageInTicks * flapSpeed) * 0.6F;
         this.left_wing.zRot = angle;
         this.right_wing.zRot = -angle;
+    }
+
+    /**
+     * Lightweight 1-cube model wrapping only the emissive abdomen so the glow pass
+     * avoids re-submitting all 12 body/wing/leg parts (~90% fewer glow vertices).
+     */
+    public static class GlowModel extends EntityModel<FireflyRenderer.FireflyRenderState> {
+        public GlowModel(ModelPart backEmissive) {
+            super(backEmissive);
+        }
+
+        @Override
+        public void setupAnim(FireflyRenderer.FireflyRenderState state) {
+            // Static cube, no wing animation needed
+        }
     }
 }
