@@ -1,9 +1,11 @@
 package com.atom.firefly.client;
 
+import com.atom.firefly.config.FireflyConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
@@ -12,64 +14,89 @@ import net.minecraft.world.level.biome.Biomes;
 public class FireflySpawner {
 
     private static int clientEntityIdCounter = -10000;
+    private static ClientLevel lastLevel = null;
+    private static final BlockPos.MutableBlockPos SHARED_POS = new BlockPos.MutableBlockPos();
 
     public static void trySpawn(Minecraft client, EntityType<FireflyEntity> entityType) {
-        if (FireflyEntity.globalFireflyCount >= 35) return;
-
         ClientLevel level = client.level;
-        if (level == null || client.player == null || client.isPaused() || level.random.nextInt(60) != 0) return;
+        if (level == null || client.player == null || client.isPaused()) return;
 
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(
-                client.player.getX() + (level.random.nextDouble() - 0.5) * 64,
-                client.player.getY() + 15,
-                client.player.getZ() + (level.random.nextDouble() - 0.5) * 64
+        if (level != lastLevel) {
+            lastLevel = level;
+            FireflyEntity.resetActiveClientCount();
+        }
+
+        FireflyConfig config = FireflyConfig.get();
+        if (level.getRandom().nextInt(Math.max(1, config.spawnChance)) != 0) return;
+
+        int currentCount = FireflyEntity.getActiveClientCount();
+        if (currentCount >= config.maxFireflies) return;
+
+        SHARED_POS.set(
+                client.player.getX() + (level.getRandom().nextDouble() - 0.5D) * 64.0D,
+                client.player.getY() + 6.0D,
+                client.player.getZ() + (level.getRandom().nextDouble() - 0.5D) * 64.0D
         );
 
         boolean foundGround = false;
-        for (int i = 0; i < 40; i++) {
-            if (!level.getBlockState(pos).isAir()) {
+        for (int i = 0; i < 24; i++) {
+            if (!level.getBlockState(SHARED_POS).isAir()) {
                 foundGround = true;
                 break;
             }
-            pos.move(0, -1, 0);
+            SHARED_POS.move(0, -1, 0);
         }
 
         if (!foundGround) return;
-        pos.move(0, 1, 0);
+        SHARED_POS.move(0, 1, 0);
 
-        long timeOfDay = level.getDayTime() % 24000;
-        boolean isDarkCave = level.getBrightness(LightLayer.SKY, pos) == 0 && level.getBrightness(LightLayer.BLOCK, pos) < 4;
+        boolean isDarkCave = level.getBrightness(LightLayer.SKY, SHARED_POS) == 0 && level.getBrightness(LightLayer.BLOCK, SHARED_POS) < 4;
+        long timeOfDay = level.getDayTime() % 24000L;
+        boolean isNight = timeOfDay >= 13000L && timeOfDay < 23000L;
+        boolean isRainingHere = level.isRainingAt(SHARED_POS);
 
-        if (!(timeOfDay >= 13000 && timeOfDay < 23000) && !isDarkCave) return;
+        if (!isDarkCave && (!isNight || isRainingHere)) return;
 
-        boolean isAllowed = isDarkCave;
-        if (!isAllowed) {
-            Holder<Biome> biome = level.getBiome(pos);
-            isAllowed = biome.is(Biomes.SWAMP) || biome.is(Biomes.FOREST) || biome.is(Biomes.JUNGLE) || biome.is(Biomes.LUSH_CAVES);
+        Holder<Biome> biome = level.getBiome(SHARED_POS);
+        if (!isDarkCave) {
+            boolean isAllowed = biome.is(BiomeTags.IS_FOREST)
+                    || biome.is(BiomeTags.IS_JUNGLE)
+                    || biome.is(Biomes.SWAMP)
+                    || biome.is(Biomes.MANGROVE_SWAMP)
+                    || biome.is(Biomes.LUSH_CAVES)
+                    || biome.is(Biomes.CHERRY_GROVE);
+            if (!isAllowed) return;
         }
 
-        if (!isAllowed) return;
-
-        int clusterSize = 3 + level.random.nextInt(4);
-        int baseX = pos.getX();
-        int baseY = pos.getY();
-        int baseZ = pos.getZ();
+        FireflyVariant clusterVariant = FireflyVariant.fromBiome(biome);
+        int remaining = config.maxFireflies - currentCount;
+        int clusterSize = Math.min(remaining, 2 + level.getRandom().nextInt(4));
+        int baseX = SHARED_POS.getX();
+        int baseY = SHARED_POS.getY();
+        int baseZ = SHARED_POS.getZ();
 
         for (int i = 0; i < clusterSize; i++) {
-            if (FireflyEntity.globalFireflyCount >= 35) break;
+            double finalX = baseX + (level.getRandom().nextDouble() - 0.5D) * 6.0D;
+            double finalY = baseY + 0.5D + level.getRandom().nextDouble() * 2.0D;
+            double finalZ = baseZ + (level.getRandom().nextDouble() - 0.5D) * 6.0D;
 
-            double finalX = baseX + (level.random.nextDouble() - 0.5) * 6.0;
-            double finalY = baseY + 0.5 + level.random.nextDouble() * 2.0;
-            double finalZ = baseZ + (level.random.nextDouble() - 0.5) * 6.0;
+            SHARED_POS.set(finalX, finalY, finalZ);
 
-            pos.set(finalX, finalY, finalZ);
-
-            if (level.getBlockState(pos).isAir()) {
-                FireflyEntity firefly = new FireflyEntity(entityType, level);
-                firefly.setPos(finalX, finalY, finalZ);
-                firefly.setId(clientEntityIdCounter--);
-                level.addEntity(firefly);
+            if (level.getBlockState(SHARED_POS).isAir()) {
+                spawnFirefly(level, entityType, finalX, finalY, finalZ, clusterVariant);
             }
         }
+    }
+
+    public static void spawnFirefly(ClientLevel level, EntityType<FireflyEntity> entityType,
+                                    double x, double y, double z, FireflyVariant variant) {
+        FireflyEntity firefly = new FireflyEntity(entityType, level);
+        firefly.setPos(x, y, z);
+        if (clientEntityIdCounter < -1000000000) {
+            clientEntityIdCounter = -10000;
+        }
+        firefly.setId(clientEntityIdCounter--);
+        firefly.setVariant(variant);
+        level.addEntity(firefly);
     }
 }

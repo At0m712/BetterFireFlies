@@ -20,11 +20,13 @@ public class FireflyModel extends EntityModel<FireflyEntity> {
     private final ModelPart root;
     private final ModelPart left_wing;
     private final ModelPart right_wing;
+    private final ModelPart back_emissive;
 
     public FireflyModel(ModelPart root) {
         this.root = root;
         this.left_wing = root.getChild("left_wing");
         this.right_wing = root.getChild("right_wing");
+        this.back_emissive = root.getChild("back_emissive");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -90,5 +92,9 @@ public class FireflyModel extends EntityModel<FireflyEntity> {
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
         this.root.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+    }
+
+    public void renderGlowToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        this.back_emissive.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 }
