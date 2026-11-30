@@ -16,8 +16,8 @@ import net.minecraft.util.Mth;
 public class FireflyRenderer extends EntityRenderer<FireflyEntity> {
     private final FireflyModel model;
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/firefly_texture.png");
-    private static final ResourceLocation GLOW_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/firefly_glow.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation(Constants.MOD_ID, "textures/entity/firefly_texture.png");
+    private static final ResourceLocation GLOW_TEXTURE = new ResourceLocation(Constants.MOD_ID, "textures/entity/firefly_glow.png");
 
     private static final RenderType SOLID_RENDER_TYPE = RenderType.entityCutoutNoCull(TEXTURE);
     private static final RenderType GLOW_RENDER_TYPE = RenderType.eyes(GLOW_TEXTURE);
@@ -47,22 +47,20 @@ public class FireflyRenderer extends EntityRenderer<FireflyEntity> {
         this.model.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
 
         VertexConsumer solidConsumer = buffer.getBuffer(SOLID_RENDER_TYPE);
-        this.model.renderToBuffer(poseStack, solidConsumer, packedLight, OverlayTexture.NO_OVERLAY, -1);
+        this.model.renderToBuffer(poseStack, solidConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
 
-        // Biome-tinted bioluminescent pulse (renders only the single emissive cube)
         float pulseSpeed = FireflyConfig.get().pulseSpeed;
         float pulse = pulseSpeed <= 0.0F
                 ? 1.0F
                 : 0.45F + 0.55F * (0.5F + 0.5F * Mth.sin(ageInTicks * 0.08F * pulseSpeed + entity.getWanderPhase()));
 
         int rgb = entity.getVariant().getColorRGB();
-        int r = Mth.clamp((int) (((rgb >> 16) & 0xFF) * pulse), 0, 255);
-        int g = Mth.clamp((int) (((rgb >> 8) & 0xFF) * pulse), 0, 255);
-        int b = Mth.clamp((int) ((rgb & 0xFF) * pulse), 0, 255);
-        int glowColor = 0xFF000000 | (r << 16) | (g << 8) | b;
+        float r = (((rgb >> 16) & 0xFF) / 255.0F) * pulse;
+        float g = (((rgb >> 8) & 0xFF) / 255.0F) * pulse;
+        float b = ((rgb & 0xFF) / 255.0F) * pulse;
 
         VertexConsumer eyesConsumer = buffer.getBuffer(GLOW_RENDER_TYPE);
-        this.model.renderGlowToBuffer(poseStack, eyesConsumer, 15728880, OverlayTexture.NO_OVERLAY, glowColor);
+        this.model.renderGlowToBuffer(poseStack, eyesConsumer, 15728880, OverlayTexture.NO_OVERLAY, r, g, b, 1.0F);
 
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);

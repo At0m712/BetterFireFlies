@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +30,7 @@ import java.util.function.BiConsumer;
 
 public class FireflyJarBlock extends LanternBlock {
 
-    private static final ResourceLocation FIREFLY_PARTICLE_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "firefly");
+    private static final ResourceLocation FIREFLY_PARTICLE_ID = new ResourceLocation(Constants.MOD_ID, "firefly");
     private static ParticleOptions cachedParticle = null;
 
     public static BiConsumer<Level, BlockPos> onJarReleaseClient = null;
@@ -67,9 +68,10 @@ public class FireflyJarBlock extends LanternBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+    @SuppressWarnings("deprecation")
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!player.isShiftKeyDown()) {
-            return super.useWithoutItem(state, level, pos, player, hitResult);
+            return super.use(state, level, pos, player, hand, hitResult);
         }
 
         if (level.isClientSide()) {

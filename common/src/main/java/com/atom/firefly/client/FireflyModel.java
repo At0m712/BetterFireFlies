@@ -14,7 +14,7 @@ import com.atom.firefly.Constants;
 public class FireflyModel extends EntityModel<FireflyEntity> {
 
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "firefly"), "main"
+            new ResourceLocation(Constants.MOD_ID, "firefly"), "main"
     );
 
     private final ModelPart root;
@@ -90,11 +90,11 @@ public class FireflyModel extends EntityModel<FireflyEntity> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        this.root.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        this.root.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
-    public void renderGlowToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        this.back_emissive.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+    public void renderGlowToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        this.back_emissive.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }

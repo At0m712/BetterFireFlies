@@ -95,8 +95,9 @@ public class FireflySpawner {
         if (clientEntityIdCounter < -1000000000) {
             clientEntityIdCounter = -10000;
         }
-        firefly.setId(clientEntityIdCounter--);
+        int id = clientEntityIdCounter--;
+        firefly.setId(id);
         firefly.setVariant(variant);
-        level.addEntity(firefly);
+        level.putNonPlayerEntity(id, firefly);
     }
 }
