@@ -4,7 +4,6 @@ import com.atom.firefly.Constants;
 import com.atom.firefly.platform.Services;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import net.minecraft.util.Mth;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -63,9 +62,9 @@ public class FireflyConfig {
     }
 
     private void validate() {
-        this.maxFireflies = Mth.clamp(this.maxFireflies, 1, 200);
-        this.lightLevel = Mth.clamp(this.lightLevel, 1, 15);
-        this.spawnChance = Mth.clamp(this.spawnChance, 1, 1000);
-        this.pulseSpeed = Mth.clamp(this.pulseSpeed, 0.0F, 5.0F);
+        this.maxFireflies = Math.clamp(this.maxFireflies, 1, 200);
+        this.lightLevel = Math.clamp(this.lightLevel, 1, 15);
+        this.spawnChance = Math.clamp(this.spawnChance, 1, 1000);
+        this.pulseSpeed = Math.clamp(this.pulseSpeed, 0.0F, 5.0F);
     }
 }

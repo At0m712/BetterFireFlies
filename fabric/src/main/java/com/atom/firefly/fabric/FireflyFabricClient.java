@@ -20,7 +20,8 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -43,7 +44,7 @@ public class FireflyFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ModelLayerRegistry.registerModelLayer(FireflyModel.LAYER_LOCATION, FireflyModel::createBodyLayer);
-        EntityRendererRegistry.register(FireflyFabric.FIREFLY, FireflyRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, FireflyFabric.FIREFLY, FireflyRenderer::new);
         ParticleProviderRegistry.getInstance().register(FireflyFabric.FIREFLY_PARTICLE, FireflyJarParticle.Provider::new);
 
         FireflyJarBlock.onJarReleaseClient = this::onJarRelease;

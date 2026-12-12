@@ -53,9 +53,9 @@ public class FireflyRenderer extends EntityRenderer<FireflyEntity, FireflyRender
                 : 0.85F + 0.15F * (0.5F + 0.5F * Mth.sin(state.ageInTicks * 0.08F * pulseSpeed + entity.getWanderPhase()));
 
         int rgb = entity.getVariant().getColorRGB();
-        int r = Mth.clamp((int) (((rgb >> 16) & 0xFF) * pulse), 0, 255);
-        int g = Mth.clamp((int) (((rgb >> 8) & 0xFF) * pulse), 0, 255);
-        int b = Mth.clamp((int) ((rgb & 0xFF) * pulse), 0, 255);
+        int r = Math.clamp((int) (((rgb >> 16) & 0xFF) * pulse), 0, 255);
+        int g = Math.clamp((int) (((rgb >> 8) & 0xFF) * pulse), 0, 255);
+        int b = Math.clamp((int) ((rgb & 0xFF) * pulse), 0, 255);
         state.glowColor = 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 

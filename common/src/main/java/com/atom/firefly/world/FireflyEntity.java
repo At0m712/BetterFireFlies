@@ -259,7 +259,7 @@ public class FireflyEntity extends Entity {
         this.setYRot(Mth.approachDegrees(this.getYRot(), targetYaw, 8.0F));
 
         float horizontalSpeed = (float) Math.sqrt(horizontalDistSq);
-        float targetPitch = Mth.clamp(
+        float targetPitch = Math.clamp(
                 (float) (-Mth.atan2(this.vy, horizontalSpeed) * Mth.RAD_TO_DEG) * 0.4F,
                 -30.0F, 30.0F
         );
@@ -391,7 +391,7 @@ public class FireflyEntity extends Entity {
 
         this.clearDynamicLight();
 
-        int lightLevel = Mth.clamp(config.lightLevel, 1, 15);
+        int lightLevel = Math.clamp(config.lightLevel, 1, 15);
         this.mutablePos.set(bx, by, bz);
 
         if (level.getBrightness(LightLayer.BLOCK, this.mutablePos) >= lightLevel) {

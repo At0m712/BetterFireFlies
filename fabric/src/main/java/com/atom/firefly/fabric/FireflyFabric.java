@@ -30,7 +30,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public class FireflyFabric implements ModInitializer {
@@ -63,7 +63,7 @@ public class FireflyFabric implements ModInitializer {
                     .setId(FIREFLY_JAR_BLOCK_KEY)
                     .lightLevel(state -> 12)
                     .noOcclusion()
-                    .sound(SoundType.GLASS)
+                    .sound(BlockSoundSets.GLASS)
                     .strength(0.3F))
     );
 
