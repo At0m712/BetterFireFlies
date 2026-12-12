@@ -1,4 +1,4 @@
-package com.atom.firefly.fabric.client;
+package com.atom.firefly.client;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -9,12 +9,22 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
 
 public class FireflyJarParticle extends SingleQuadParticle {
+
+    private static final int FULL_BRIGHT = 0xF000F0;
+    private static final double MAX_HORIZONTAL_DRIFT = 0.16D;
+    private static final double MAX_VERTICAL_DRIFT = 0.12D;
+
     private final SpriteSet sprites;
     private final double startX;
     private final double startY;
     private final double startZ;
 
-    public FireflyJarParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, SpriteSet sprites) {
+    public FireflyJarParticle(
+            ClientLevel level,
+            double x, double y, double z,
+            double vx, double vy, double vz,
+            SpriteSet sprites
+    ) {
         super(level, x, y, z, vx, vy, vz, sprites.get(level.getRandom()));
         this.sprites = sprites;
         this.startX = x;
@@ -36,7 +46,7 @@ public class FireflyJarParticle extends SingleQuadParticle {
 
     @Override
     public int getLightCoords(float partialTick) {
-        return 15728880;
+        return FULL_BRIGHT;
     }
 
     @Override
@@ -54,13 +64,14 @@ public class FireflyJarParticle extends SingleQuadParticle {
         this.yd += (this.random.nextDouble() - 0.5D) * 0.002D;
         this.zd += (this.random.nextDouble() - 0.5D) * 0.003D;
 
-        if (Math.abs(this.x + this.xd - this.startX) > 0.16D) {
+        // Softly bounce off the inner jar bounds.
+        if (Math.abs(this.x + this.xd - this.startX) > MAX_HORIZONTAL_DRIFT) {
             this.xd = -this.xd * 0.5D;
         }
-        if (Math.abs(this.y + this.yd - this.startY) > 0.12D) {
+        if (Math.abs(this.y + this.yd - this.startY) > MAX_VERTICAL_DRIFT) {
             this.yd = -this.yd * 0.5D;
         }
-        if (Math.abs(this.z + this.zd - this.startZ) > 0.16D) {
+        if (Math.abs(this.z + this.zd - this.startZ) > MAX_HORIZONTAL_DRIFT) {
             this.zd = -this.zd * 0.5D;
         }
 
@@ -80,7 +91,13 @@ public class FireflyJarParticle extends SingleQuadParticle {
         }
 
         @Override
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double vx, double vy, double vz, RandomSource random) {
+        public Particle createParticle(
+                SimpleParticleType type,
+                ClientLevel level,
+                double x, double y, double z,
+                double vx, double vy, double vz,
+                RandomSource random
+        ) {
             return new FireflyJarParticle(level, x, y, z, vx, vy, vz, this.sprites);
         }
     }

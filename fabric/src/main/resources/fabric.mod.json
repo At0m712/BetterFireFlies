@@ -3,7 +3,7 @@
     "id": "firefly",
     "version": "${version}",
     "name": "Better FireFlies",
-    "description": "A client-side ambient mod adding decorative 3D fireflies with glowing bioluminescence and smooth dynamic light support.",
+    "description": "An ambient mod adding decorative 3D fireflies with bioluminescence, dynamic lighting, and catchable firefly jars.",
     "authors": [
         "Atom"
     ],
@@ -18,13 +18,9 @@
             "com.atom.firefly.fabric.FireflyFabric"
         ],
         "client": [
-            "com.atom.firefly.fabric.client.FireflyFabricClient"
+            "com.atom.firefly.fabric.FireflyFabricClient"
         ]
     },
-    "mixins": [
-        "firefly.mixins.json",
-        "firefly.fabric.mixins.json"
-    ],
     "depends": {
         "fabricloader": ">=0.18.0",
         "minecraft": "~26.3",
